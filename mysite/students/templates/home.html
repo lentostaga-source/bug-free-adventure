@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="welcome-section">
+    <h2>Welcome to Student Management System</h2>
+    <p class="lead">Week 5 Enhanced Version - Professional Web Application</p>
+</div>
+
+<div class="feature-grid">
+    <div class="feature-card">
+        <h3>📊 Student Management</h3>
+        <p>Complete CRUD operations with beautiful interface</p>
+        <a href="{% url 'students:list' %}" class="btn btn-primary">Manage Students</a>
+    </div>
+
+    <div class="feature-card">
+        <h3>🔍 Smart Search</h3>
+        <p>Find students quickly by name or course</p>
+        <p><small>Try the search feature in Student List</small></p>
+    </div>
+
+    <div class="feature-card">
+        <h3>🎨 Professional Design</h3>
+        <p>Responsive design that works on all devices</p>
+        <p><small>Mobile-friendly interface</small></p>
+    </div>
+
+    <div class="feature-card">
+        <h3>⚙️ Admin Panel</h3>
+        <p>Advanced database management</p>
+        <a href="/admin/" class="btn btn-success">Admin Access</a>
+    </div>
+</div>
+
+<div style="background: #e8f4fd; padding: 2rem; border-radius: 8px; margin-top: 2rem;">
+    <h3>🚀 Week 5 Enhancements</h3>
+    <ul>
+        <li><strong>CSS Styling:</strong> Professional, responsive design</li>
+        <li><strong>Search Functionality:</strong> Find students by name or course</li>
+        <li><strong>Improved UX:</strong> Better forms, navigation, and feedback</li>
+        <li><strong>Mobile Responsive:</strong> Works on phones and tablets</li>
+    </ul>
+</div>
+{% endblock %}

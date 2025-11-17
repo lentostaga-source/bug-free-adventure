@@ -1,0 +1,9 @@
+{% extends "students/base.html" %}
+{% block content %}
+<h2>{{ view.object|default:'Add' }} Student</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+</form>
+{% endblock %}
