@@ -1,89 +1,807 @@
 {% extends "students/base.html" %}
-
 {% block content %}
-<div class="container mt-4">
-    <!-- SEARCH FORM -->
-    <div class="row mb-4">
-        <div class="col-md-6">
-            <form method="get" action="{% url 'students:list' %}" class="d-flex">
-                <input type="text" name="q" class="form-control me-2" placeholder="Search by name..."
-                    value="{{ request.GET.q }}">
-                <button type="submit" class="btn btn-primary">Search</button>
+
+<!-- MAIN SYSTEM HEADER -->
+<div class="system-header text-center mb-5">
+    <div class="girly-system-title">
+        <i class="fas fa-graduation-cap me-3"></i>
+        Student Information System
+    </div>
+    <div class="girly-system-subtitle">
+    </div>
+</div>
+
+<!-- GIRLY CONTENT HEADER -->
+<div class="girly-header mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="girly-title mb-1"><i class="fas fa-users me-2"></i>Student List</h2>
+            <p class="girly-subtitle">Manage your student records with style! 🌸</p>
+        </div>
+        <div class="search-bar">
+            <form method="get" action="{% url 'students:list' %}" class="d-flex gap-2">
+                <div class="input-group girly-search">
+                    <span class="input-group-text girly-search-icon">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" name="q" class="form-control girly-search-input" placeholder="Search students..."
+                        value="{{ request.GET.q }}">
+                    <button type="submit" class="btn girly-search-btn">
+                        <i class="fas fa-search me-1"></i>Search
+                    </button>
+                </div>
                 {% if request.GET.q %}
-                <a href="{% url 'students:list' %}" class="btn btn-outline-secondary ms-2">Clear</a>
+                <a href="{% url 'students:list' %}" class="btn girly-clear-btn">
+                    <i class="fas fa-times me-1"></i>Clear
+                </a>
                 {% endif %}
             </form>
         </div>
     </div>
+</div>
 
-    <!-- STUDENTS TABLE -->
-    <div class="table-responsive">
-        <table class="table table-striped table-hover">
-            <thead class="table-dark">
+<!-- GIRLY SEARCH RESULTS -->
+{% if request.GET.q %}
+<div class="girly-alert girly-alert-info">
+    <div class="d-flex align-items-center">
+        <div class="girly-alert-icon">
+            <i class="fas fa-sparkles"></i>
+        </div>
+        <div class="flex-grow-1">
+            <h6 class="girly-alert-title">Search Results ✨</h6>
+            <p class="mb-0">Found <strong class="girly-highlight">{{ students|length }}</strong> student(s) matching:
+                "<strong>"{{ request.GET.q }}"</strong>"</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- GIRLY STUDENTS TABLE -->
+<div class="girly-card">
+    <div class="girly-table-container">
+        <table class="table table-hover girly-table">
+            <thead class="girly-table-header">
                 <tr>
-                    <th>Name</th>
-                    <th>Age</th>
-                    <th>Course</th>
-                    <th>Year</th>
-                    <th>Actions</th>
+                    <th class="ps-4"><i class="fas fa-user-graduate me-2"></i>Student Name</th>
+                    <th class="text-center"><i class="fas fa-birthday-cake me-2"></i>Age</th>
+                    <th><i class="fas fa-graduation-cap me-2"></i>Course</th>
+                    <th><i class="fas fa-calendar-heart me-2"></i>Year Level</th>
+                    <th class="text-center pe-4"><i class="fas fa-sparkles me-2"></i>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for student in students %}
-                <tr>
-                    <td>{{ student.name }}</td>
-                    <td>{{ student.age }}</td>
-                    <td>{{ student.get_course_display }}</td>
-                    <td>{{ student.get_year_level_display }}</td>
+                <tr class="girly-table-row">
+                    <td class="ps-4">
+                        <div class="d-flex align-items-center">
+                            <div class="girly-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div>
+                                <div class="girly-student-name">{{ student.name }}</div>
+                                <small class="girly-student-id">ID: {{ student.id }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <span class="girly-age-badge">{{ student.age }}</span>
+                    </td>
                     <td>
-                        <a href="{% url 'students:edit' student.pk %}" class="btn btn-warning btn-sm">Edit</a>
-                        <a href="{% url 'students:delete' student.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                        <span class="girly-course-tag">{{ student.get_course_display }}</span>
+                    </td>
+                    <td>
+                        <span class="girly-year-badge">{{ student.get_year_level_display }}</span>
+                    </td>
+                    <td class="text-center pe-4">
+                        <div class="girly-action-buttons">
+                            <a href="{% url 'students:edit' student.pk %}" class="girly-btn girly-edit-btn"
+                                data-bs-toggle="tooltip" title="Edit Student">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'students:delete' student.pk %}" class="girly-btn girly-delete-btn"
+                                data-bs-toggle="tooltip" title="Delete Student">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="text-center">No students found.</td>
+                    <td colspan="5" class="text-center py-5">
+                        <div class="girly-empty-state">
+                            <div class="girly-empty-icon">
+                                <i class="fas fa-users-slash"></i>
+                            </div>
+                            <h4 class="girly-empty-title">No Students Found</h4>
+                            {% if request.GET.q %}
+                            <p class="girly-empty-text">No students match your search criteria 💫</p>
+                            {% else %}
+                            <p class="girly-empty-text">Start building your student database! 🌟</p>
+                            {% endif %}
+                            <a href="{% url 'students:add' %}" class="girly-primary-btn">
+                                <i class="fas fa-plus me-2"></i>Add First Student
+                            </a>
+                        </div>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+</div>
 
-    <!-- PAGINATION -->
-    {% if is_paginated %}
-    <nav aria-label="Page navigation">
-        <ul class="pagination justify-content-center">
-            {% if page_obj.has_previous %}
-            <li class="page-item">
-                <a class="page-link" href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">First</a>
-            </li>
-            <li class="page-item">
-                <a class="page-link"
-                    href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Previous</a>
-            </li>
-            {% endif %}
+<!-- SOSYAL GIRLY PAGINATION -->
+{% if is_paginated %}
+<div class="girly-pagination-sosyal">
+    <div class="girly-page-indicator">
+        <div class="girly-page-crystal">
+            <i class="fas fa-gem"></i>
+            <div class="girly-page-numbers">
+                <span class="girly-current-page">{{ page_obj.number }}</span>
+                <span class="girly-page-separator">of</span>
+                <span class="girly-total-pages">{{ page_obj.paginator.num_pages }}</span>
+            </div>
+        </div>
+    </div>
 
-            <li class="page-item disabled">
-                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-            </li>
+    <div class="girly-pagination-controls">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+            class="girly-pagination-btn girly-prev-btn-sosyal">
+            <div class="btn-sparkle"></div>
+            <i class="fas fa-chevron-left"></i>
+            <span>Previous</span>
+        </a>
+        {% else %}
+        <span class="girly-pagination-btn girly-pagination-disabled-sosyal">
+            <i class="fas fa-chevron-left"></i>
+            <span>Previous</span>
+        </span>
+        {% endif %}
 
-            {% if page_obj.has_next %}
-            <li class="page-item">
-                <a class="page-link"
-                    href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Next</a>
-            </li>
-            <li class="page-item">
-                <a class="page-link"
-                    href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Last</a>
-            </li>
-            {% endif %}
-        </ul>
-    </nav>
-    {% endif %}
-
-    <!-- ADD STUDENT BUTTON -->
-    <div class="mt-3">
-        <a href="{% url 'students:add' %}" class="btn btn-success">Add New Student</a>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+            class="girly-pagination-btn girly-next-btn-sosyal">
+            <span>Next</span>
+            <i class="fas fa-chevron-right"></i>
+            <div class="btn-sparkle"></div>
+        </a>
+        {% else %}
+        <span class="girly-pagination-btn girly-pagination-disabled-sosyal">
+            <span>Next</span>
+            <i class="fas fa-chevron-right"></i>
+        </span>
+        {% endif %}
     </div>
 </div>
+{% endif %}
+
+<!-- GIRLY ADD BUTTON -->
+<div class="text-center mt-4">
+    <a href="{% url 'students:add' %}" class="girly-add-btn">
+        <i class="fas fa-plus-circle me-2"></i>Add New Student 🌸
+    </a>
+</div>
+
+<style>
+    /* GIRLY COLOR PALETTE */
+    :root {
+        --pink-primary: #ff69b4;
+        --pink-light: #ffb6c1;
+        --pink-dark: #db7093;
+        --purple: #dda0dd;
+        --lavender: #e6e6fa;
+        --white: #fff;
+        --text-dark: #4a4a4a;
+    }
+
+    /* MAIN SYSTEM HEADER */
+    .system-header {
+        margin-bottom: 40px;
+    }
+
+    .girly-system-title {
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--pink-primary) 0%, var(--purple) 50%, #ba55d3 100%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 15px;
+        text-shadow: 0 4px 8px rgba(255, 105, 180, 0.2);
+        letter-spacing: -0.5px;
+    }
+
+    .girly-system-subtitle {
+        font-size: 1.3rem;
+        color: var(--pink-dark);
+        font-weight: 500;
+        opacity: 0.9;
+        margin: 0;
+    }
+
+    /* GIRLY HEADER */
+    .girly-header {
+        background: linear-gradient(135deg, var(--pink-primary) 0%, var(--purple) 100%);
+        padding: 25px 30px;
+        border-radius: 20px;
+        color: var(--white);
+        box-shadow: 0 8px 25px rgba(255, 105, 180, 0.3);
+    }
+
+    .girly-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .girly-subtitle {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    /* GIRLY SEARCH */
+    .girly-search {
+        box-shadow: 0 4px 15px rgba(255, 105, 180, 0.2);
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .girly-search-icon {
+        background: var(--pink-light);
+        border: none;
+        color: var(--pink-primary);
+        font-size: 1.1rem;
+    }
+
+    .girly-search-input {
+        border: none;
+        background: var(--white);
+        padding: 12px 15px;
+        font-size: 14px;
+    }
+
+    .girly-search-input:focus {
+        box-shadow: none;
+        background: var(--lavender);
+    }
+
+    .girly-search-btn {
+        background: linear-gradient(135deg, var(--pink-primary) 0%, var(--pink-dark) 100%);
+        border: none;
+        color: var(--white);
+        padding: 12px 20px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .girly-search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+        color: var(--white);
+    }
+
+    .girly-clear-btn {
+        background: var(--pink-light);
+        border: 2px solid var(--pink-primary);
+        color: var(--pink-primary);
+        padding: 12px 15px;
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .girly-clear-btn:hover {
+        background: var(--pink-primary);
+        color: var(--white);
+    }
+
+    /* GIRLY ALERT */
+    .girly-alert {
+        background: linear-gradient(135deg, var(--lavender) 0%, var(--pink-light) 100%);
+        border: none;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 15px rgba(255, 182, 193, 0.3);
+    }
+
+    .girly-alert-icon {
+        background: var(--pink-primary);
+        color: var(--white);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        font-size: 1.2rem;
+    }
+
+    .girly-alert-title {
+        color: var(--pink-primary);
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .girly-highlight {
+        color: var(--pink-primary);
+        font-weight: 700;
+    }
+
+    /* GIRLY CARD & TABLE */
+    .girly-card {
+        background: var(--white);
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(255, 182, 193, 0.2);
+        overflow: hidden;
+        border: 2px solid var(--lavender);
+    }
+
+    .girly-table-header {
+        background: linear-gradient(135deg, var(--pink-primary) 0%, var(--purple) 100%) !important;
+        color: var(--white);
+    }
+
+    .girly-table-header th {
+        border: none;
+        padding: 20px 15px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .girly-table-row:hover {
+        background: var(--lavender) !important;
+        transform: scale(1.01);
+        transition: all 0.3s ease;
+    }
+
+    /* GIRLY AVATAR & BADGES */
+    .girly-avatar {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, var(--pink-primary) 0%, var(--purple) 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        color: var(--white);
+        font-size: 1.1rem;
+        box-shadow: 0 4px 10px rgba(255, 105, 180, 0.3);
+    }
+
+    .girly-student-name {
+        font-weight: 700;
+        color: var(--pink-primary);
+        font-size: 1rem;
+    }
+
+    .girly-student-id {
+        color: var(--pink-dark);
+        font-size: 0.8rem;
+    }
+
+    .girly-age-badge {
+        background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+        color: var(--white);
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        box-shadow: 0 3px 8px rgba(255, 105, 180, 0.3);
+    }
+
+    .girly-course-tag {
+        background: linear-gradient(135deg, #dda0dd 0%, #ba55d3 100%);
+        color: var(--white);
+        padding: 8px 15px;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .girly-year-badge {
+        background: linear-gradient(135deg, #ffb6c1 0%, #ff69b4 100%);
+        color: var(--white);
+        padding: 8px 15px;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    /* GIRLY ACTION BUTTONS */
+    .girly-action-buttons {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+    }
+
+    .girly-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .girly-edit-btn {
+        background: linear-gradient(135deg, #98fb98 0%, #32cd32 100%);
+        color: var(--white);
+    }
+
+    .girly-edit-btn:hover {
+        transform: scale(1.1) rotate(5deg);
+        color: var(--white);
+    }
+
+    .girly-delete-btn {
+        background: linear-gradient(135deg, #ffb6c1 0%, #ff69b4 100%);
+        color: var(--white);
+    }
+
+    .girly-delete-btn:hover {
+        transform: scale(1.1) rotate(-5deg);
+        color: var(--white);
+    }
+
+    /* SOSYAL GIRLY PAGINATION */
+    .girly-pagination-sosyal {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 245, 0.95) 100%);
+        backdrop-filter: blur(20px);
+        border: 2px solid rgba(255, 182, 193, 0.3);
+        border-radius: 30px;
+        padding: 25px 40px;
+        margin: 50px 0;
+        box-shadow:
+            0 10px 40px rgba(255, 105, 180, 0.15),
+            0 0 0 1px rgba(255, 255, 255, 0.8),
+            inset 0 2px 10px rgba(255, 255, 255, 0.8);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .girly-pagination-sosyal::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg,
+                #ff69b4, #ffb6c1, #dda0dd, #ff69b4);
+        background-size: 200% 100%;
+        animation: shimmer 3s infinite linear;
+    }
+
+    @keyframes shimmer {
+        0% {
+            background-position: -200% 0;
+        }
+
+        100% {
+            background-position: 200% 0;
+        }
+    }
+
+    /* CRYSTAL PAGE INDICATOR */
+    .girly-page-indicator {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 25px;
+    }
+
+    .girly-page-crystal {
+        background: linear-gradient(135deg,
+                rgba(255, 182, 193, 0.2) 0%,
+                rgba(221, 160, 221, 0.2) 50%,
+                rgba(255, 255, 255, 0.3) 100%);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        border-radius: 25px;
+        padding: 15px 30px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow:
+            0 8px 25px rgba(255, 105, 180, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .girly-page-crystal::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent);
+        transform: rotate(45deg);
+        animation: crystalShine 4s infinite;
+    }
+
+    @keyframes crystalShine {
+
+        0%,
+        100% {
+            transform: rotate(45deg) translateX(-100%);
+        }
+
+        50% {
+            transform: rotate(45deg) translateX(100%);
+        }
+    }
+
+    .girly-page-crystal i {
+        font-size: 1.5rem;
+        color: #ff69b4;
+        background: linear-gradient(135deg, #ff69b4, #dda0dd);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 2px 4px rgba(255, 105, 180, 0.3));
+    }
+
+    .girly-page-numbers {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+    }
+
+    .girly-current-page {
+        font-size: 1.8rem;
+        background: linear-gradient(135deg, #ff69b4, #ff1493);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        text-shadow: 0 2px 4px rgba(255, 105, 180, 0.2);
+    }
+
+    .girly-page-separator {
+        font-size: 1rem;
+        color: #dda0dd;
+        font-weight: 600;
+        opacity: 0.8;
+    }
+
+    .girly-total-pages {
+        font-size: 1.4rem;
+        background: linear-gradient(135deg, #dda0dd, #ba55d3);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 700;
+    }
+
+    /* SOSYAL PAGINATION BUTTONS */
+    .girly-pagination-controls {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+    }
+
+    .girly-pagination-btn {
+        padding: 14px 30px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.95rem;
+        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .girly-prev-btn-sosyal {
+        background: linear-gradient(135deg, #ffffff 0%, #fff0f5 100%);
+        color: #ff69b4;
+        border: 2px solid #ffb6c1;
+    }
+
+    .girly-prev-btn-sosyal:hover {
+        background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+        color: white;
+        transform: translateY(-3px) translateX(-5px);
+        box-shadow:
+            0 8px 25px rgba(255, 105, 180, 0.4),
+            0 0 20px rgba(255, 182, 193, 0.6);
+        border-color: transparent;
+    }
+
+    .girly-next-btn-sosyal {
+        background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+        color: white;
+        border: 2px solid #ff69b4;
+    }
+
+    .girly-next-btn-sosyal:hover {
+        background: linear-gradient(135deg, #ffffff 0%, #fff0f5 100%);
+        color: #ff69b4;
+        transform: translateY(-3px) translateX(5px);
+        box-shadow:
+            0 8px 25px rgba(255, 105, 180, 0.4),
+            0 0 20px rgba(255, 182, 193, 0.6);
+        border-color: #ffb6c1;
+    }
+
+    /* SPARKLE EFFECT */
+    .btn-sparkle {
+        width: 20px;
+        height: 20px;
+        background: radial-gradient(circle, #ffffff 30%, transparent 70%);
+        border-radius: 50%;
+        position: absolute;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+
+    .girly-prev-btn-sosyal .btn-sparkle {
+        left: -10px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .girly-next-btn-sosyal .btn-sparkle {
+        right: -10px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .girly-pagination-btn:hover .btn-sparkle {
+        opacity: 1;
+        animation: sparklePop 0.6s ease-out;
+    }
+
+    @keyframes sparklePop {
+        0% {
+            transform: scale(0) rotate(0deg);
+            opacity: 0;
+        }
+
+        50% {
+            transform: scale(1.2) rotate(180deg);
+            opacity: 1;
+        }
+
+        100% {
+            transform: scale(1) rotate(360deg);
+            opacity: 0.8;
+        }
+    }
+
+    /* DISABLED STATE */
+    .girly-pagination-disabled-sosyal {
+        background: linear-gradient(135deg, #f8f8f8 0%, #f0f0f0 100%);
+        color: #ccc;
+        border: 2px solid #eee;
+        padding: 14px 30px;
+        border-radius: 25px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    /* GIRLY ADD BUTTON */
+    .girly-add-btn {
+        background: linear-gradient(135deg, var(--pink-primary) 0%, var(--purple) 100%);
+        color: var(--white);
+        padding: 15px 40px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 1.1rem;
+        box-shadow: 0 6px 20px rgba(255, 105, 180, 0.4);
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .girly-add-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 25px rgba(255, 105, 180, 0.6);
+        color: var(--white);
+    }
+
+    /* GIRLY EMPTY STATE */
+    .girly-empty-state {
+        padding: 50px 20px;
+        text-align: center;
+    }
+
+    .girly-empty-icon {
+        font-size: 4rem;
+        color: var(--pink-light);
+        margin-bottom: 20px;
+    }
+
+    .girly-empty-title {
+        color: var(--pink-primary);
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .girly-empty-text {
+        color: var(--pink-dark);
+        margin-bottom: 25px;
+    }
+
+    .girly-primary-btn {
+        background: linear-gradient(135deg, var(--pink-primary) 0%, var(--purple) 100%);
+        color: var(--white);
+        padding: 12px 30px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .girly-primary-btn:hover {
+        transform: translateY(-2px);
+        color: var(--white);
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 768px) {
+        .girly-system-title {
+            font-size: 2.2rem;
+        }
+
+        .girly-system-subtitle {
+            font-size: 1.1rem;
+        }
+
+        .girly-pagination-sosyal {
+            padding: 20px;
+            margin: 30px 0;
+        }
+
+        .girly-page-crystal {
+            padding: 12px 20px;
+            gap: 10px;
+        }
+
+        .girly-current-page {
+            font-size: 1.5rem;
+        }
+
+        .girly-total-pages {
+            font-size: 1.2rem;
+        }
+
+        .girly-pagination-controls {
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .girly-pagination-btn {
+            padding: 12px 25px;
+            min-width: 150px;
+            justify-content: center;
+        }
+    }
+</style>
+
 {% endblock %}

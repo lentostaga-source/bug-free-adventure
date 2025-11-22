@@ -16,7 +16,7 @@ class StudentListView(ListView):
     template_name = "students/student_list.html"
     context_object_name = "students"
     paginate_by = 5  # 5 students per page
-    
+
     def get_queryset(self):
         queryset = super().get_queryset()
         search_query = self.request.GET.get('q')
@@ -25,12 +25,13 @@ class StudentListView(ListView):
         print("=== DEBUG: Search query =", search_query)
         
         if search_query:
-            # Using Q objects for more flexible searching
+            # Only search by fields that actually exist in your model
             queryset = queryset.filter(
                 Q(name__icontains=search_query) |
-                Q(email__icontains=search_query) |
-                Q(student_id__icontains=search_query)
+                Q(course__icontains=search_query) |
+                Q(year_level__icontains=search_query)
             )
+            print(f"=== DEBUG: Found {queryset.count()} results for '{search_query}'")
         
         return queryset
 
@@ -66,10 +67,11 @@ def search_students(request):
     students = Student.objects.all()
     
     if query:
+        # Use only existing fields
         students = students.filter(
             Q(name__icontains=query) |
-            Q(email__icontains=query) |
-            Q(student_id__icontains=query)
+            Q(course__icontains=query) |
+            Q(year_level__icontains=query)
         )
     
     context = {
